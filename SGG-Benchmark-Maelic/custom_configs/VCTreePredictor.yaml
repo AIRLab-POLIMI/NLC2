@@ -1,0 +1,170 @@
+# @package _global_
+# VCTreePredictor.yaml — VCTree baseline on (custom) VG150, YOLO detector
+# ════════════════════════════════════════════════════════════════════════════
+# Architecture : YOLOV8FeatureExtractor (RoIAlign 7×7 on P3/P4/P5)
+#                + RelationFeatureExtractor (union RoI + 2-channel box-mask conv)
+# Relation head: VCTreePredictor (dynamic binary tree + BiTreeLSTM context, frequency bias)
+# Reference    : KaihuaTang/Scene-Graph-Benchmark.pytorch defaults for VCTree
+#
+# Supported tasks with the YOLO backbone: --task predcls | sgdet
+# (SGCls is not supported by any YOLO-based model in this codebase.)
+#
+# Dataset paths are left empty on purpose: they are injected per run with
+#   ++datasets.catalog.CUSTOMVG150.<key>=...   (see run_training_iterative_list.py)
+
+output_dir: "./checkpoints/VG/vctree"
+glove_dir: "/path/to/glove"
+
+seed: 42
+metric_to_track: "mR"
+dtype: "float32"
+verbose: "INFO"
+
+input:
+  img_size: [640, 640]  # [W, H]
+  pixel_mean: [102.9801, 115.9465, 122.7717]
+  pixel_std: [1.0, 1.0, 1.0]
+  to_bgr255: true
+  flip_prob_train: 0.5
+  padding: true
+  brightness: 0.0
+  contrast: 0.0
+  saturation: 0.0
+  hue: 0.0
+  vertical_flip_prob_train: 0.0
+
+datasets:
+  train: ["CUSTOMVG150_train"]
+  val:   ["CUSTOMVG150_val", "CUSTOMVG1502_val"]
+  test:  ["CUSTOMVG150_test"]
+  catalog:
+    CUSTOMVG150:
+      name: "CUSTOMVG150"
+      type: "h5"
+      roidb_file: ""
+      dict_file: ""
+      image_file: ""
+      zeroshot_file: ""
+      img_dir: ""
+    CUSTOMVG1502:
+      name: "CUSTOMVG1502"
+      type: "h5"
+      roidb_file: ""
+      dict_file: ""
+      image_file: ""
+      zeroshot_file: ""
+      img_dir: ""
+
+dataloader:
+  num_workers: 8
+  size_divisibility: 32
+  aspect_ratio_grouping: true
+
+model:
+  relation_on: true
+  device: "cuda"
+  meta_architecture: "GeneralizedYOLO"
+  pretrained_detector_ckpt: "/path/to/VG150_yolov8m_backbone.pt"
+  text_embedding: "glove.6B"
+  box_head: false
+
+  backbone:
+    type: "yolo"
+    nms_thresh: 0.001
+    freeze: true            # frozen detector: object labels come from YOLO (sgdet) or GT (predcls)
+    freeze_at: 10
+
+  yolo:
+    size: "yolov8m"
+    out_channels: [192, 384, 576]  # yolov8: n=[64,128,256] s=[128,256,512] m=[192,384,576] l=[256,512,512]
+
+  roi_box_head:
+    feature_extractor: "YOLOV8FeatureExtractor"
+    pooler_resolution: 7
+    pooler_sampling_ratio: 2
+    pooler_scales: [0.125, 0.0625, 0.03125]
+    mlp_head_dim: 4096
+    num_classes: 151
+
+  roi_heads:
+    fg_iou_threshold: 0.5
+    nms: 0.5
+    detections_per_img: 80
+
+  roi_relation_head:
+    predictor: "VCTreePredictor"
+    feature_extractor: "RelationFeatureExtractor"
+    num_classes: 51
+
+    embed_dim: 200
+    context_hidden_dim: 512
+    context_pooling_dim: 4096
+    context_obj_layer: 1
+    context_rel_layer: 1
+    context_dropout_rate: 0.2
+    pooling_all_levels: true
+
+    use_union_features: true
+    use_spatial_features: true
+    use_union_features_inference: true
+    use_frequency_bias: true
+
+    batch_size_per_image: 1024
+    positive_fraction: 0.25
+    num_sample_per_gt_rel: 4
+    require_box_overlap: false
+    add_gtbox_to_proposal_in_train: true
+
+    use_gt_box: false
+    use_gt_object_label: false
+
+    loss:
+      loss_type: "CrossEntropyLoss"
+
+solver:
+  max_epoch: 10
+  base_lr: 0.01
+  bias_lr_factor: 1
+  momentum: 0.9
+  weight_decay: 0.0001
+  weight_decay_bias: 0.0
+  gamma: 0.5
+  warmup_factor: 0.1
+  warmup_epochs: 1
+  warmup_method: "linear"
+  checkpoint_period: 2000
+  grad_norm_clip: 5.0
+  accum_steps: 1
+  print_grad_freq: 2000
+  pre_val: true
+  val_period: 2000
+  ims_per_batch: 12
+  optimizer: "SGD"
+
+  schedule:
+    type: "WarmupCosineAnnealingIterLR"
+    eta_min: 1.0e-5
+
+test:
+  ims_per_batch: 1
+  detections_per_img: 80
+  informative: false
+
+  bbox_aug:
+    enabled: false
+    h_flip: false
+    scales: []
+    max_size: 4000
+    scale_h_flip: false
+
+  save_proposals: false
+
+  relation:
+    multiple_preds: false
+    iou_threshold: 0.5
+    require_overlap: false
+    later_nms_prediction_thres: 0.5
+    sync_gather: true
+
+  allow_load_from_cache: false
+  top_k: 100

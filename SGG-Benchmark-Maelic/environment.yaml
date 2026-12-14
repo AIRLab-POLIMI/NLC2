@@ -1,0 +1,85 @@
+# environment.yaml — conda equivalent of install_uv.sh
+#
+# Create with:   conda env create -f environment.yaml
+# Then run:      ./post_create.sh   (editable install + optional TensorRT)
+# Activate with: conda activate sgg_benchmark
+#
+# The env name MUST stay "sgg_benchmark": setup_cuda_libs.sh and the repo
+# expect that name.
+
+name: sgg_benchmark_env
+
+# Order matters: conda-forge first so the GPU PyTorch build and its bundled
+# CUDA runtime (cuDNN/cuBLAS) are resolved from conda-forge, NOT the (now
+# deprecated, CPU-only) pytorch channel. nvidia is kept for cuda-version pinning.
+channels:
+  - conda-forge
+  - nvidia
+
+dependencies:
+  # ---- core ----
+  - python=3.11
+  - pip
+
+  # ---- PyTorch GPU stack (conda-managed, CUDA 12.4+) ----
+  # pytorch-gpu is the conda-forge metapackage that pulls the CUDA-enabled build.
+  # cuda-version nudges the solver toward a 12.4+ runtime. If the solver
+  # complains, loosen to ">=12.4,<13" or drop the pin and let conda match your
+  # driver via the __cuda virtual package.
+  - pytorch-gpu>=2.4
+  - torchvision>=0.19
+  - cuda-version>=12.4
+
+  # ---- compiled / binary deps best handled by conda (not pip) ----
+  - ninja
+  - cython
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - seaborn
+  - networkx
+  - h5py
+  - opencv
+  - pycocotools
+  - tqdm
+
+  # ---- everything else: installed via pip into the conda env ----
+  # These are pure-python / ML-ecosystem packages that track PyPI closely.
+  # Mirrors requirements.txt minus what conda already provides above.
+  - pip:
+      # NOTE: torchtext intentionally REMOVED. It is EOL (last release 0.18.0,
+      # tied to torch 2.3) and conflicts with torch>=2.4 on cu124. Re-add only
+      # if the repo genuinely imports it, and then pin torch==2.3 / cu121.
+      # - torchtext
+
+      - loguru
+      - wandb
+      - sentence-transformers
+      - ultralytics
+      - dill
+      - calflops
+      - datasets
+      - huggingface_hub
+
+      # Hydra + OmegaConf config system
+      - hydra-core>=1.3.0
+      - omegaconf>=2.3.0
+
+      # Optional but recommended
+      - rich>=10.0.0
+      - colorlog>=6.0.0
+
+      # Dev / type checking
+      - mypy>=0.900
+      - types-PyYAML>=6.0.0
+
+      # ONNX (GPU box, so pin the GPU runtime directly — no fallback needed)
+      - onnx
+      - onnxruntime-gpu
+
+      # Ultralytics CLIP text encoder (step 5b in install_uv.sh)
+      - git+https://github.com/ultralytics/CLIP.git
+
+      # NOTE: TensorRT and "pip install -e ." are NOT here on purpose.
+      # They live in post_create.sh (conditional logic / must run from repo root).

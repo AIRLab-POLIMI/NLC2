@@ -1,0 +1,9 @@
+*env/
+*.h5
+*.log
+Untitled*
+untitled*
+*.csv
+*.xlsx
+.ipynb_checkpoints/
+__pycache__/
