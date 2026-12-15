@@ -103,6 +103,18 @@ Use the [common-test export commands](Data-Tools/README.md#common-test-annotatio
 
 Then follow the [benchmark quick start](SGG-Benchmark-Maelic/README.md) to configure dataset paths, GloVe vectors, detector weights, training tasks, and seeds. The iterative training wrappers use both `VG-SGG.h5` and `VG-SGG-Val_Test.h5`; their READMEs also explain checkpoint selection and full/common evaluation.
 
+## License
+
+| Part | License |
+|---|---|
+| Code in `Analysis/`, `Data-Tools/`, `Dataset-Pipeline/` | [MIT](LICENSE) |
+| `SGG-Benchmark-Maelic/` | [MIT](SGG-Benchmark-Maelic/LICENSE), from [SGG-Benchmark](https://github.com/Maelic/SGG-Benchmark), except for files whose headers state another license (see below) |
+| NLC² datasets (GitHub release) | [CC BY 4.0](DATA_LICENSE.md), derived from Visual Genome |
+
+**Third-party code.** Files keep their original copyright headers. `Data-Tools/vg_to_roidb.py` and the helpers adapted from it come from [scene-graph-TF-release](https://github.com/danfeix/scene-graph-TF-release) (MIT). In `SGG-Benchmark-Maelic/`, `sgg_benchmark/solver/optimizer.py` and `sgg_benchmark/modeling/backbone/yolo_example.py` are adapted from [Ultralytics](https://github.com/ultralytics/ultralytics) and licensed under AGPL-3.0. The YOLO detector also depends on the `ultralytics` package (AGPL-3.0). Using or distributing the benchmark together with these components is subject to the AGPL-3.0 terms.
+
+**Data.** Visual Genome images and original annotations are not redistributed here. Download them from the [official Visual Genome page](https://homes.cs.washington.edu/~ranjay/visualgenome/api.html); they keep their original terms. If you use the NLC² datasets, please cite the paper and Visual Genome as described in [DATA_LICENSE.md](DATA_LICENSE.md).
+
 ## Paper and upstream code
 
 The accompanying paper describes the motivation and analysis in Section 3, refinement stages in Section 4, the nine pipeline configurations in Section 5, downstream experiments in Section 6, and their results in Section 7. This repository also includes upstream SGG-Benchmark implementations and utilities; retain their [license](SGG-Benchmark-Maelic/LICENSE) and the references in the [benchmark documentation](SGG-Benchmark-Maelic/README.md).
