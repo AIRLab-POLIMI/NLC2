@@ -1,0 +1,32 @@
+# License for the NLC² datasets
+
+The NLC² datasets (`NLC2_1_2.zip` and `NLC2_1_4.zip`) are licensed under the
+[Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+You may share and adapt them for any purpose, including commercial use, if you
+give appropriate credit and indicate if changes were made.
+
+## Source and changes
+
+The datasets are derived from [Visual Genome](https://homes.cs.washington.edu/~ranjay/visualgenome/index.html)
+versions 1.2 and 1.4 (Krishna et al., 2017), which are licensed under CC BY 4.0.
+The NLC² pipeline changed only the relationship predicate labels. Objects,
+bounding boxes and relationships are those of Visual Genome, and the VG150
+files follow its 150 object and 50 predicate format.
+
+Visual Genome images are not included. They keep their original terms and must
+be downloaded from the official Visual Genome page.
+
+## Attribution
+
+If you use these datasets, please cite both:
+
+- Giacomo Savazzi, Agnese Chiatti, Alberto Archetti, Eugenio Lomurno, and
+  Matteo Matteucci. NLC²: A Lexical and Semantic Predicate Refinement Pipeline
+  for Visual Genome.
+- Ranjay Krishna, Yuke Zhu, Oliver Groth, Justin Johnson, Kenji Hata, Joshua
+  Kravitz, Stephanie Chen, Yannis Kalantidis, Li-Jia Li, David A. Shamma,
+  Michael S. Bernstein, and Li Fei-Fei. Visual Genome: Connecting Language and
+  Vision Using Crowdsourced Dense Image Annotations. International Journal of
+  Computer Vision, 123(1):32–73, 2017.
+
+The datasets are provided "as is", without warranty of any kind.
